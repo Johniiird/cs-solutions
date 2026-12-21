@@ -147,25 +147,34 @@ h2 .amber{color:var(--amber)}
 button.cta{min-height:52px;padding:0 22px;font-size:16px;background:var(--amber);border-color:var(--amber);color:var(--bg)}
 button.cta[disabled]{background:var(--inset);border-color:var(--line);color:var(--muted);cursor:default}
 </style>
-</head>
+<style>.glang{display:flex;gap:6px;margin-bottom:28px}.glang button{width:auto!important;margin:0!important;min-height:34px;padding:7px 12px;font:600 13px/1.2 "DM Sans",sans-serif;border-radius:6px;border:1px solid #34302B;background:#1C1A17;color:#CFCAC3;cursor:pointer}.glang button[aria-pressed=true]{background:#F4A125;border-color:#F4A125;color:#161412}</style></head>
 <body>
 <main id="gate" class="gate">
-  <div class="gbox">
+  <div class="gbox"><div class="glang" role="group" aria-label="Sprache / Language"><button type="button" data-gl="de">Deutsch</button><button type="button" data-gl="en">English</button></div>
     <img class="glogo" src="media/iunu-logo.svg" alt="IUNU">
-    <p class="eyebrow">LUNA AI Berichte</p>
-    <h1>Zu Ihren Berichten anmelden.</h1>
-    <p class="lede">Geben Sie die geschäftliche E-Mail-Adresse ein, an die dieser Link ging.</p>
-    <div id="gwait" class="gwait"><span class="spin" aria-hidden="true"></span><span>Berichte werden geöffnet…</span></div>
+    <p class="eyebrow" data-de="LUNA AI Berichte" data-en="LUNA AI reports">LUNA AI Berichte</p>
+    <h1 data-de="Zu Ihren Berichten anmelden." data-en="Sign in to your reports.">Zu Ihren Berichten anmelden.</h1>
+    <p class="lede" data-de="Geben Sie die geschäftliche E-Mail-Adresse ein, an die dieser Link ging." data-en="Enter the work email this link was sent to.">Geben Sie die geschäftliche E-Mail-Adresse ein, an die dieser Link ging.</p>
+    <div id="gwait" class="gwait"><span class="spin" aria-hidden="true"></span><span data-de="Berichte werden geöffnet…" data-en="Opening your reports…">Berichte werden geöffnet…</span></div>
     <form id="gform" novalidate hidden>
-      <label class="caps" for="gemail">Geschäftliche E-Mail</label>
+      <label class="caps" for="gemail" data-de="Geschäftliche E-Mail" data-en="Work email">Geschäftliche E-Mail</label>
       <input id="gemail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@firma.de" required>
-      <button id="gbtn" type="submit">Öffnen</button>
+      <button id="gbtn" type="submit" data-de="Öffnen" data-en="Open">Öffnen</button>
       <p id="gmsg" class="gmsg" role="alert"></p>
     </form>
-    <p class="note">IUNU speichert Anmeldungen und welche Bereiche geöffnet werden, damit wir Ihr Team gezielt unterstützen können. Probleme bei der Anmeldung? Schreiben Sie an <a href="mailto:john@iunu.com">john@iunu.com</a>.</p>
+    <p class="note"><span data-de="IUNU speichert Anmeldungen, welche Bereiche geöffnet werden und welche Rückmeldungen Sie auf der Seite geben, damit wir Ihr Team gezielt unterstützen können. Probleme bei der Anmeldung? Schreiben Sie an" data-en="IUNU records sign-ins, which sections are opened and the feedback you give on the page, so we can support your team. Trouble signing in? Write to">IUNU speichert Anmeldungen, welche Bereiche geöffnet werden und welche Rückmeldungen Sie auf der Seite geben, damit wir Ihr Team gezielt unterstützen können. Probleme bei der Anmeldung? Schreiben Sie an</span> <a href="mailto:john@iunu.com">john@iunu.com</a>.</p>
   </div>
 </main>
 <div id="app" hidden></div>
+<script>
+window.SSL="de";
+window.SSLANG=(l,quiet)=>{l=l==="en"?"en":"de";window.SSL=l;document.documentElement.lang=l;document.title=l==="de"?"LUNA AI Berichte":"LUNA AI reports";
+ document.querySelectorAll("[data-de][data-en]").forEach(e=>{e.textContent=e.dataset[l]});
+ document.querySelectorAll("[data-gl]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.gl===l));
+ if(!quiet){try{localStorage.setItem("ss-lang",l)}catch(_){}const m=document.querySelector("#gmsg");if(m)m.textContent=""}};
+document.querySelectorAll("[data-gl]").forEach(b=>b.addEventListener("click",()=>SSLANG(b.dataset.gl)));
+{let l="de";try{l=localStorage.getItem("ss-lang")}catch(_){}SSLANG(l,true)}
+</script>
 <script>
 (()=>{
 const EP="https://script.google.com/macros/s/AKfycbwqwl6qndSUDDuUExU3XuHzFGUTwx_9RdzZEByLAVJf9lwjfHT3oSUQCHTucb9x9COKDQ/exec",WBID="scherzer-salate",LS="wb-email:scherzer-salate";
@@ -188,7 +197,7 @@ async function open(name){
  const r=await fetch("app.enc",{cache:"no-store"});if(!r.ok)throw new Error(r.status);
  const p=JSON.parse(new TextDecoder().decode(await dec(await r.arrayBuffer())));
  app.innerHTML=p.html;gate.hidden=true;app.hidden=false;
- const w=$("#who");if(w)w.textContent="Angemeldet als "+name;
+ const w=$("#who");if(w){w.dataset.de="Angemeldet als "+name;w.dataset.en="Signed in as "+name;window.SSLANG(window.SSL,true)}
  new Function(p.js)();
  const vs=[...app.querySelectorAll("video[data-src]")];vs.forEach(v=>{poster(v);watch(v)});
  const pre=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){ensure(e.target).catch(()=>{});pre.unobserve(e.target)}}),{rootMargin:"700px 0px"});
@@ -201,13 +210,13 @@ function fail(text,em){email="";form.hidden=false;wait.hidden=true;btn.disabled=
 async function go(action,em){
  email=em;msg.textContent="";btn.disabled=true;wait.hidden=false;form.hidden=action==="visit";
  let r;
- try{r=await call({action,email:em,device})}catch(e){return fail("Der Anmeldedienst ist nicht erreichbar. Bitte prüfen Sie die Verbindung und versuchen Sie es noch einmal.",em)}
+ try{r=await call({action,email:em,device})}catch(e){return fail((window.SSL==="en"?"Couldn't reach the sign-in service. Check your connection and try again.":"Der Anmeldedienst ist nicht erreichbar. Bitte prüfen Sie die Verbindung und versuchen Sie es noch einmal."),em)}
  if(!r||!r.ok){try{localStorage.removeItem(LS)}catch(_){}
-  return fail(r&&r.error==="not_allowed"?"Diese E-Mail-Adresse ist noch nicht freigeschaltet. Bitte prüfen Sie die Schreibweise oder wenden Sie sich an John Allen (john@iunu.com).":r&&r.error==="bad_email"?"Bitte geben Sie Ihre vollständige geschäftliche E-Mail-Adresse ein.":"Bei uns ist ein Fehler aufgetreten. Bitte versuchen Sie es in einer Minute noch einmal.",em)}
+  return fail(r&&r.error==="not_allowed"?(window.SSL==="en"?"That email isn't set up for this workbook. Check the spelling, or ask John Allen (john@iunu.com) to add you.":"Diese E-Mail-Adresse ist noch nicht freigeschaltet. Bitte prüfen Sie die Schreibweise oder wenden Sie sich an John Allen (john@iunu.com)."):r&&r.error==="bad_email"?(window.SSL==="en"?"Enter your full work email address.":"Bitte geben Sie Ihre vollständige geschäftliche E-Mail-Adresse ein."):(window.SSL==="en"?"Something went wrong on our side. Try again in a minute.":"Bei uns ist ein Fehler aufgetreten. Bitte versuchen Sie es in einer Minute noch einmal."),em)}
  try{KEY=await crypto.subtle.importKey("raw",b64(r.key),"AES-GCM",false,["decrypt"]);try{localStorage.setItem(LS,em)}catch(_){}await open(r.name)}
- catch(e){fail("Die Seite wurde nicht geladen. Bitte laden Sie sie neu.",em)}
+ catch(e){fail((window.SSL==="en"?"The workbook didn't load. Refresh the page and try again.":"Die Seite wurde nicht geladen. Bitte laden Sie sie neu."),em)}
 }
-form.addEventListener("submit",e=>{e.preventDefault();const em=inp.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg.textContent="Bitte geben Sie Ihre vollständige geschäftliche E-Mail-Adresse ein.";inp.focus();return}go("login",em)});
+form.addEventListener("submit",e=>{e.preventDefault();const em=inp.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg.textContent=(window.SSL==="en"?"Enter your full work email address.":"Bitte geben Sie Ihre vollständige geschäftliche E-Mail-Adresse ein.");inp.focus();return}go("login",em)});
 let saved="";try{saved=localStorage.getItem(LS)||""}catch(_){}
 if(saved){inp.value=saved;go("visit",saved)}else{wait.hidden=true;form.hidden=false}
 })();
