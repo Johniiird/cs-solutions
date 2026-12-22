@@ -175,6 +175,7 @@ window.SSLANG=(l,quiet)=>{l=l==="en"?"en":"de";window.SSL=l;document.documentEle
 document.querySelectorAll("[data-gl]").forEach(b=>b.addEventListener("click",()=>SSLANG(b.dataset.gl)));
 {let l="de";try{l=localStorage.getItem("ss-lang")}catch(_){}SSLANG(l,true)}
 </script>
+<script src="/staff-code.js"></script>
 <script>
 (()=>{
 const EP="https://script.google.com/macros/s/AKfycbwqwl6qndSUDDuUExU3XuHzFGUTwx_9RdzZEByLAVJf9lwjfHT3oSUQCHTucb9x9COKDQ/exec",WBID="scherzer-salate",LS="wb-email:scherzer-salate";
@@ -182,8 +183,8 @@ const $=s=>document.querySelector(s);
 const gate=$("#gate"),app=$("#app"),form=$("#gform"),inp=$("#gemail"),btn=$("#gbtn"),msg=$("#gmsg"),wait=$("#gwait");
 const device=(()=>{const u=navigator.userAgent;const os=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Mac OS X/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Other";const br=/Edg\//.test(u)?"Edge":/Firefox\//.test(u)?"Firefox":/(Chrome|CriOS)\//.test(u)?"Chrome":/Safari\//.test(u)?"Safari":"Browser";let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}return [os,br,tz].filter(Boolean).join(" · ")})();
 let email="",KEY=null;
-const call=b=>{const once=()=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({wb:WBID},b)),signal:ac.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm))};return once().catch(()=>once()).catch(()=>once())};
-const track=(event,detail)=>{if(!email)return;try{fetch(EP,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({wb:WBID,action:"event",email,event,detail:String(detail||"").slice(0,150),device})}).catch(()=>{})}catch(e){}};
+const call=b=>{const once=()=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({wb:WBID,device},window.STAFF&&STAFF.auth(b.email),b)),signal:ac.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm))};return once().catch(()=>once()).catch(()=>once())};
+const track=(event,detail)=>{if(!email)return;try{fetch(EP,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({wb:WBID,action:"event",email,event,detail:String(detail||"").slice(0,150),device},window.STAFF&&STAFF.auth(email)))}).catch(()=>{})}catch(e){}};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const dec=async buf=>{const u=new Uint8Array(buf);return crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},KEY,u.slice(12))};
 const blobURL=async(url,type)=>{const r=await fetch(url+".enc");if(!r.ok)throw new Error(r.status);return URL.createObjectURL(new Blob([await dec(await r.arrayBuffer())],{type}))};
@@ -211,6 +212,7 @@ async function go(action,em){
  email=em;msg.textContent="";btn.disabled=true;wait.hidden=false;form.hidden=action==="visit";
  let r;
  try{r=await call({action,email:em,device})}catch(e){return fail((window.SSL==="en"?"Couldn't reach the sign-in service. Check your connection and try again.":"Der Anmeldedienst ist nicht erreichbar. Bitte prüfen Sie die Verbindung und versuchen Sie es noch einmal."),em)}
+ if(window.STAFF&&STAFF.needs(r,em)){r=await STAFF.ask(r,em,call);if(!r)return fail("",em);wait.hidden=false}
  if(!r||!r.ok){try{localStorage.removeItem(LS)}catch(_){}
   return fail(r&&r.error==="not_allowed"?(window.SSL==="en"?"That email isn't set up for this workbook. Check the spelling, or ask John Allen (john@iunu.com) to add you.":"Diese E-Mail-Adresse ist noch nicht freigeschaltet. Bitte prüfen Sie die Schreibweise oder wenden Sie sich an John Allen (john@iunu.com)."):r&&r.error==="bad_email"?(window.SSL==="en"?"Enter your full work email address.":"Bitte geben Sie Ihre vollständige geschäftliche E-Mail-Adresse ein."):(window.SSL==="en"?"Something went wrong on our side. Try again in a minute.":"Bei uns ist ein Fehler aufgetreten. Bitte versuchen Sie es in einer Minute noch einmal."),em)}
  try{KEY=await crypto.subtle.importKey("raw",b64(r.key),"AES-GCM",false,["decrypt"]);try{localStorage.setItem(LS,em)}catch(_){}await open(r.name)}
