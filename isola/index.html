@@ -206,7 +206,7 @@ async function go(action,em){
  if(window.STAFF&&STAFF.needs(r,em)){r=await STAFF.ask(r,em,call);if(!r)return fail("",em);wait.hidden=false}
  if(!r||!r.ok){try{localStorage.removeItem(LS)}catch(_){}
   return fail(r&&r.error==="not_allowed"?"Questa email non è abilitata per questo manuale. Controlla che sia scritta correttamente o chiedi a Yoeri van der Laan di aggiungerti.":r&&r.error==="bad_email"?"Inserisci l'indirizzo email di lavoro completo.":"Si è verificato un problema da parte nostra. Riprova tra un minuto.",em)}
- try{KEY=await crypto.subtle.importKey("raw",b64(r.key),"AES-GCM",false,["decrypt"]);try{localStorage.setItem(LS,em)}catch(_){}await open(r.name)}
+ try{KEY=await crypto.subtle.importKey("raw",b64(r.key2||r.key),"AES-GCM",false,["decrypt"]);try{localStorage.setItem(LS,em)}catch(_){}await open(r.name)}
  catch(e){fail("Il manuale non si è caricato. Aggiorna la pagina e riprova.",em)}
 }
 form.addEventListener("submit",e=>{e.preventDefault();const em=inp.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg.textContent="Inserisci l'indirizzo email di lavoro completo.";inp.focus();return}go("login",em)});
