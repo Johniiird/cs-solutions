@@ -166,6 +166,7 @@ button.cta[disabled]{background:var(--inset);border-color:var(--line);color:var(
   </div>
 </main>
 <div id="app" hidden></div>
+<script src="/staff-code.js"></script>
 <script>
 (()=>{
 const EP="https://script.google.com/macros/s/AKfycbwqwl6qndSUDDuUExU3XuHzFGUTwx_9RdzZEByLAVJf9lwjfHT3oSUQCHTucb9x9COKDQ/exec",WBID="greenlake",LS="wb-email:greenlake";
@@ -173,8 +174,8 @@ const $=s=>document.querySelector(s);
 const gate=$("#gate"),app=$("#app"),form=$("#gform"),inp=$("#gemail"),btn=$("#gbtn"),msg=$("#gmsg"),wait=$("#gwait");
 const device=(()=>{const u=navigator.userAgent;const os=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Mac OS X/.test(u)?"Mac":/Windows/.test(u)?"Windows":"Other";const br=/Edg\//.test(u)?"Edge":/Firefox\//.test(u)?"Firefox":/(Chrome|CriOS)\//.test(u)?"Chrome":/Safari\//.test(u)?"Safari":"Browser";let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}return [os,br,tz].filter(Boolean).join(" · ")})();
 let email="",KEY=null;
-const call=b=>{const once=()=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({wb:WBID},b)),signal:ac.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm))};return once().catch(()=>once()).catch(()=>once())};
-const track=(event,detail)=>{if(!email)return;try{fetch(EP,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({wb:WBID,action:"event",email,event,detail:String(detail||"").slice(0,150),device})}).catch(()=>{})}catch(e){}};
+const call=b=>{const once=()=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({wb:WBID,device},window.STAFF&&STAFF.auth(b.email),b)),signal:ac.signal}).then(r=>r.json()).finally(()=>clearTimeout(tm))};return once().catch(()=>once()).catch(()=>once())};
+const track=(event,detail)=>{if(!email)return;try{fetch(EP,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({wb:WBID,action:"event",email,event,detail:String(detail||"").slice(0,150),device},window.STAFF&&STAFF.auth(email)))}).catch(()=>{})}catch(e){}};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const dec=async buf=>{const u=new Uint8Array(buf);return crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},KEY,u.slice(12))};
 const blobURL=async(url,type)=>{const r=await fetch(url+".enc");if(!r.ok)throw new Error(r.status);return URL.createObjectURL(new Blob([await dec(await r.arrayBuffer())],{type}))};
@@ -202,9 +203,10 @@ async function go(action,em){
  email=em;msg.textContent="";btn.disabled=true;wait.hidden=false;form.hidden=action==="visit";
  let r;
  try{r=await call({action,email:em,device})}catch(e){return fail("Couldn't reach the sign-in service. Check your connection and try again.",em)}
+ if(window.STAFF&&STAFF.needs(r,em)){r=await STAFF.ask(r,em,call);if(!r)return fail("",em);wait.hidden=false}
  if(!r||!r.ok){try{localStorage.removeItem(LS)}catch(_){}
   return fail(r&&r.error==="not_allowed"?"That email isn't set up for this workbook. Check the spelling, or ask John Allen (john@iunu.com) to add you.":r&&r.error==="bad_email"?"Enter your full work email address.":"Something went wrong on our side. Try again in a minute.",em)}
- try{KEY=await crypto.subtle.importKey("raw",b64(r.key),"AES-GCM",false,["decrypt"]);try{localStorage.setItem(LS,em)}catch(_){}await open(r.name)}
+ try{KEY=await crypto.subtle.importKey("raw",b64(r.key2||r.key),"AES-GCM",false,["decrypt"]);try{localStorage.setItem(LS,em)}catch(_){}await open(r.name)}
  catch(e){fail("The workbook didn't load. Refresh the page and try again.",em)}
 }
 form.addEventListener("submit",e=>{e.preventDefault();const em=inp.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg.textContent="Enter your full work email address.";inp.focus();return}go("login",em)});
