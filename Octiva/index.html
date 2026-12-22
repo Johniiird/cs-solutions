@@ -169,6 +169,13 @@ details summary::before{content:"+";color:var(--amber);font:700 20px/1 "Space Gr
 @media print{body.pck{background:#fff}body.pck #app>*:not(#checklist){display:none!important}body.pck *{color:#161412!important;background:#fff!important;border-color:#bbb!important}.noprint{display:none!important}}
 .hero h1{font-size:clamp(38px,4.7vw,60px)}.hero h1 span{white-space:nowrap}
 .ex{margin-top:24px;padding:18px 22px;border:1px solid rgba(244,161,37,.55);background:rgba(244,161,37,.08);border-radius:6px;max-width:760px}.ex p{margin:6px 0}.ex b{color:var(--amber)}
+
+.sim{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px 24px}.sim p{margin:8px 0 0;max-width:70ch}
+.simg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:28px;align-items:center;margin-top:20px}.simg svg{display:block;width:100%;height:auto;background:var(--inset);border:1px solid var(--line);border-radius:6px}
+.sim .map{margin-top:0;font-size:15px}.sim .map td,.sim .map th{padding-right:10px}.sim .simt{color:var(--ink);font-weight:600;min-height:3.2em;margin-top:14px}
+.lv{display:grid;gap:18px;justify-items:start}.lv label{display:block;width:100%;color:var(--ink);font-weight:600}.lv b{float:right;color:var(--amber)}.lv input[type=range]{display:block;width:100%;height:44px;accent-color:var(--amber);cursor:pointer}
+.lv .cwl{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}.lv .cwl input{width:22px;height:22px;accent-color:var(--amber)}
+@media(max-width:700px){.simg svg text{font-size:27px}.sim .map td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-weight:400}}
 </style>
 </head>
 <body>
