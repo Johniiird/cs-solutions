@@ -215,7 +215,7 @@ async function go(action,em){
  if(window.STAFF&&STAFF.needs(r,em)){r=await STAFF.ask(r,em,call);if(!r)return fail("",em);wait.hidden=false}
  if(!r||!r.ok){try{localStorage.removeItem(LS)}catch(_){}
   return fail(r&&r.error==="not_allowed"?(window.SSL==="en"?"That email isn't set up for this workbook. Check the spelling, or ask John Allen (john@iunu.com) to add you.":"Diese E-Mail-Adresse ist noch nicht freigeschaltet. Bitte prüfen Sie die Schreibweise oder wenden Sie sich an John Allen (john@iunu.com)."):r&&r.error==="bad_email"?(window.SSL==="en"?"Enter your full work email address.":"Bitte geben Sie Ihre vollständige geschäftliche E-Mail-Adresse ein."):(window.SSL==="en"?"Something went wrong on our side. Try again in a minute.":"Bei uns ist ein Fehler aufgetreten. Bitte versuchen Sie es in einer Minute noch einmal."),em)}
- try{KEY=await crypto.subtle.importKey("raw",b64(r.key),"AES-GCM",false,["decrypt"]);try{localStorage.setItem(LS,em)}catch(_){}await open(r.name)}
+ try{KEY=await crypto.subtle.importKey("raw",b64(r.key2||r.key),"AES-GCM",false,["decrypt"]);try{localStorage.setItem(LS,em)}catch(_){}await open(r.name)}
  catch(e){fail((window.SSL==="en"?"The workbook didn't load. Refresh the page and try again.":"Die Seite wurde nicht geladen. Bitte laden Sie sie neu."),em)}
 }
 form.addEventListener("submit",e=>{e.preventDefault();const em=inp.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){msg.textContent=(window.SSL==="en"?"Enter your full work email address.":"Bitte geben Sie Ihre vollständige geschäftliche E-Mail-Adresse ein.");inp.focus();return}go("login",em)});
